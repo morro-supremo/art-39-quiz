@@ -66,10 +66,14 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function start(mode,ids,review){state=makeSession(mode,ids,review);render();window.scrollTo({top:0,behavior:'instant'})}
 function updateStats(){
  const total=state.ids.length, answered=state.done?total:state.index+(state.selected!==null?1:0);
- $('question-count').textContent=state.done?'Завершено: '+total+' из '+total:'Картина '+(state.index+1)+' из '+total;
+ const num=n=>String(n).padStart(2,'0');
+ $('question-count').replaceChildren(create('span','count-label',state.done?'Итог':'Картина'),create('b','',num(state.done?total:state.index+1)),create('span','fraction',' / '+num(total)));
  $('right-count').textContent=state.correct;
  $('wrong-count').textContent=state.wrong.length;
- $('progress').style.width=(answered/total*100)+'%';
+ $('progress').replaceChildren(...state.ids.map((id,i)=>create('i',i<answered?(state.wrong.includes(id)?'miss':'hit'):i===state.index?'now':'')));
+ document.body.dataset.mode=state.mode;
+ document.body.classList.toggle('finished',state.done);
+ document.body.classList.toggle('answered',state.selected!==null);
  document.querySelectorAll('.mode').forEach(b=>{b.classList.toggle('active',b.dataset.mode===state.mode);b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode))});
  $('keyboard-tip').textContent=state.mode==='write'?'Enter — проверить или перейти дальше':'Клавиши 1–4 · Enter — дальше';
 }
@@ -82,14 +86,28 @@ function render(){
  updateStats();
  const url=item.id===39?localPaintingUrl:item.img;
  $('rights-art').hidden=!!url;
+ if(!url){
+  $('rights-art').querySelector('p').textContent='Эта картина доступна в каталоге музея.';
+  $('rights-art').querySelector('a').href=sources[39];
+  $('rights-art').querySelectorAll('input,label,small').forEach(el=>el.hidden=false);
+ }
  $('art-image-wrap').hidden=!url;
  $('zoom').hidden=!url;
- if(url){$('painting').src=url;$('large-image').src=url}
- else{$('painting').removeAttribute('src');$('large-image').removeAttribute('src')}
- $('practice-label').textContent=state.review?'ПОВТОРЕНИЕ ОШИБОК':state.mode==='write'?'САМОСТОЯТЕЛЬНЫЙ ОТВЕТ':'ОБЫЧНЫЙ ТЕСТ';
+ if(url){
+   if($('painting').getAttribute('src')!==url){
+     $('gallery').classList.add('loading');
+     $('swatches').replaceChildren();
+     $('painting').src=url;$('large-image').src=url;
+   }
+ }
+ else{$('gallery').classList.remove('loading');$('swatches').replaceChildren();$('painting').removeAttribute('src');$('large-image').removeAttribute('src')}
+ $('practice-label').hidden=!state.review;
+ $('practice-label').textContent='Повторение ошибок';
+ const headings={pair:['Угадай','картину'],title:['Какое','название?'],artist:['Кто','автор?'],write:['Впиши','ответ']};
+ const [verb,noun]=headings[state.mode];
+ $('question').replaceChildren(verb+' ',create('em','',noun));
  $('answers').hidden=state.mode==='write';$('written-form').hidden=state.mode!=='write';
  if(state.mode==='write'){renderWritten(item);save();return}
- $('question').textContent=state.mode==='pair'?'Как называется картина и кто её автор?':state.mode==='title'?'Как называется эта картина?':'Кто написал эту картину?';
  $('answers').replaceChildren();
  const selected=state.selected;
  state.options.forEach((id,index)=>{
@@ -102,8 +120,8 @@ function render(){
   b.addEventListener('click',()=>choose(id));$('answers').append(b);
  });
  let f=$('feedback');f.replaceChildren();f.className='feedback';
- if(selected!==null){const good=selected===item.id;f.classList.add(good?'correct-feedback':'wrong-feedback');f.append(create('strong','',good?'Верно! ':'Неверно. '),document.createTextNode(item.title+' — '+item.artist+'.'));const source=create('a','source-link',item.id===39?'Посмотреть репродукцию в каталоге музея':'Источник репродукции');source.href=sources[item.id];source.target='_blank';source.rel='noopener noreferrer';f.append(source)}
- else {f.textContent='Выбери один вариант.'}
+ if(selected!==null){const good=selected===item.id;f.classList.add(good?'correct-feedback':'wrong-feedback');f.append(create('strong','',good?'Верно! ':'Неверно. '),document.createTextNode(item.title+' — '),create('span','credit',item.artist+'.'));const source=create('a','source-link',item.id===39?'Посмотреть репродукцию в каталоге музея':'Источник репродукции');source.href=sources[item.id];source.target='_blank';source.rel='noopener noreferrer';f.append(source)}
+ else {f.textContent=''}
  $('next').disabled=selected===null;
  $('next').textContent=state.index===state.ids.length-1?'Посмотреть результат':'Следующая картина';
  save();
@@ -120,7 +138,6 @@ function setWrittenStatus(field,status,input,ok){
  $(input).setAttribute('aria-invalid',String(ok===false));
 }
 function renderWritten(item){
- $('question').textContent='Вспомни название и фамилию художника';
  const submitted=state.selected!==null;
  const draft=submitted?state.selected:(state.draft??{title:'',author:''});
  const title=$('written-title'),author=$('written-author');
@@ -132,9 +149,9 @@ function renderWritten(item){
  if(submitted){
    f.classList.add(draft.correct?'correct-feedback':'wrong-feedback');
    f.append(create('strong','',draft.correct?'Верно! ':draft.titleOk||draft.authorOk?'Частично верно. ':'Неверно. '),
-     document.createTextNode(item.title+' — '+ArtAnswers.surname(item)+'.'));
+     document.createTextNode(item.title+' — '),create('span','credit',ArtAnswers.surname(item)+'.'));
    addSource(f,item);
- }else f.textContent='Впиши оба ответа, затем нажми «Проверить».';
+ }else f.textContent='';
  const b=$('next');
  b.textContent=submitted?(state.index===state.ids.length-1?'Посмотреть результат':'Следующая картина'):'Проверить';
  b.disabled=!submitted&&!writtenReady();
@@ -144,6 +161,12 @@ function saveDraft(){
  state.draft={title:$('written-title').value,author:$('written-author').value};
  $('next').disabled=!writtenReady();
  save();
+}
+function showResult(){
+ render();
+ if(window.matchMedia('(max-width:800px)').matches) {
+  requestAnimationFrame(()=>{if(state.selected!==null)$('next').scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
+ }
 }
 function submitWritten(){
  if(state.mode!=='write'||state.done||state.selected!==null)return;
@@ -155,21 +178,21 @@ function submitWritten(){
  const item=byId(state.ids[state.index]);
  state.selected=ArtAnswers.check(item,$('written-title').value,$('written-author').value);
  if(state.selected.correct)state.correct++;else state.wrong.push(item.id);
- render();
+ showResult();
  $('next').focus({preventScroll:true});
 }
 function choose(id){
  if(state.mode==='write'||state.done||state.selected!==null||!state.options.includes(id))return;
  state.selected=id;let actual=state.ids[state.index];if(id===actual)state.correct++;else state.wrong.push(actual);
- render();
+ showResult();
 }
 function next(){
  if(state.done)return;
  if(state.mode==='write'&&state.selected===null){submitWritten();return}
  if(state.selected===null)return;
- if(state.index===state.ids.length-1){state.done=true;render();return}
+ if(state.index===state.ids.length-1){state.done=true;render();window.scrollTo(0,0);return}
  state.index++;state.selected=null;state.options=[];state.draft={title:'',author:''};render();
- if(state.mode==='write'&&window.matchMedia('(max-width:620px)').matches)document.querySelector('.progressbar').scrollIntoView({block:'start',behavior:'instant'});
+ if(window.matchMedia('(max-width:800px)').matches)window.scrollTo({top:0,behavior:'instant'});
 }
 function renderSummary(){
  $('quiz').hidden=true;$('summary').hidden=false;updateStats();
@@ -183,10 +206,14 @@ function renderSummary(){
  save();
 }
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode!==state.mode)start(b.dataset.mode)}));
-$('restart').addEventListener('click',()=>start(state.mode));
+$('restart').addEventListener('click',()=>{
+ if(!state.done&&(state.index>0||state.selected!==null||state.draft?.title||state.draft?.author)&&!confirm('Начать заново? Текущий результат сбросится.'))return;
+ start(state.mode)
+});
 $('again').addEventListener('click',()=>start(state.mode));
 $('review').addEventListener('click',()=>{if(state.wrong.length)start(state.mode,[...state.wrong],true)});
 $('next').addEventListener('click',next);
+$('art-image-wrap').addEventListener('click',()=>$('image-dialog').showModal());
 $('zoom').addEventListener('click',()=>$('image-dialog').showModal());
 $('close-zoom').addEventListener('click',()=>$('image-dialog').close());
 $('image-dialog').addEventListener('click',e=>{if(e.target===$('image-dialog'))$('image-dialog').close()});
@@ -199,14 +226,47 @@ $('local-painting').addEventListener('change',e=>{
  localPaintingUrl=URL.createObjectURL(file);render();
 });
 document.addEventListener('keydown',e=>{
- if($('image-dialog').open||state.done||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.target.type==='file'||e.target.tagName==='SUMMARY'||$('image-dialog').open||state.done||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
  if(state.mode==='write'){
   if(e.key==='Enter'&&e.target===$('written-title')&&state.selected===null){e.preventDefault();$('written-author').focus();return}
   if(e.key==='Enter'&&e.target===$('written-author')&&state.selected===null){e.preventDefault();submitWritten();return}
   if(e.key==='Enter'&&state.selected!==null&&document.activeElement?.tagName!=='BUTTON'&&document.activeElement?.tagName!=='A'){e.preventDefault();next()}
   return
  }
- if(['1','2','3','4'].includes(e.key)&&state.selected===null){e.preventDefault();choose(state.options[+e.key-1])}
+ if(['1','2','3','4'].includes(e.key)&&state.selected===null){e.preventDefault();choose(state.options[+e.key-1]);$('next').focus({preventScroll:true})}
  if(e.key==='Enter'&&state.selected!==null&&document.activeElement?.tagName!=='BUTTON'&&document.activeElement?.tagName!=='A'){e.preventDefault();next()}
+});
+
+// The frame and colour strip come from a small sample of the displayed painting.
+$('painting').addEventListener('load',()=>{
+ const gallery=$('gallery');
+ gallery.classList.remove('loading');
+ try{
+  const c=document.createElement('canvas');c.width=c.height=36;
+  const ctx=c.getContext('2d');ctx.drawImage($('painting'),0,0,36,36);
+  const bytes=ctx.getImageData(0,0,36,36).data;
+  const colors=[];
+  for(let i=0;i<bytes.length;i+=4)colors.push([bytes[i],bytes[i+1],bytes[i+2]]);
+  const light=([r,g,b])=>.3*r+.59*g+.11*b;
+  colors.sort((a,b)=>light(a)-light(b));
+  const palette=[.06,.28,.52,.76,.94].map(q=>{
+   const range=colors.slice(Math.floor(1296*(q-.05)),Math.floor(1296*(q+.05)));
+   return [0,1,2].map(j=>Math.round(range.reduce((n,x)=>n+x[j],0)/range.length));
+  });
+  const rgb=color=>'rgb('+color.join(',')+')';
+  gallery.style.setProperty('--tone',rgb(palette[2]));
+  $('swatches').replaceChildren(...palette.map(color=>{const el=create('i');el.style.background=rgb(color);return el}));
+ }catch{}
+});
+$('painting').addEventListener('error',()=>{
+ if(!$('painting').hasAttribute('src'))return;
+ $('gallery').classList.remove('loading');
+ $('art-image-wrap').hidden=true;$('zoom').hidden=true;$('rights-art').hidden=false;
+ const id=state.ids[state.index];
+ $('rights-art').querySelector('a').href=sources[id];
+ $('rights-art').querySelector('p').textContent='Изображение не загрузилось.';
+ $('rights-art').querySelector('a').textContent='Открыть источник ↗';
+ $('rights-art').querySelectorAll('input,label,small').forEach(el=>el.hidden=id!==39);
+ if(id===39)localPaintingUrl=null;
 });
 render();
