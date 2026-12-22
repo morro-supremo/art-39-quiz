@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131412">
+<title>АРТ / 39 — Угадай картину</title>
+<meta name="description" content="Тренажёр для запоминания названий и авторов 39 картин.">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<main class="shell">
+<header class="header">
+<div class="wordmark"><span class="mark">А</span> <span>АРТ<span class="slash">/</span>39</span></div>
+<div class="header-right"><span class="count-label">39 картин</span><button class="ghost icon-btn" id="restart" aria-label="Начать заново" title="Начать заново"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 2.8 6.5M3 12V5m0 7h7"/></svg></button></div>
+</header>
+<section class="intro">
+<div><p class="eyebrow">ТРЕНАЖЁР ПО ИСКУССТВУ</p><h1>Угадай картину<span class="accent">.</span></h1></div>
+<div class="modes" role="group" aria-label="Режим теста"><button class="mode active" data-mode="pair">Название + автор</button><button class="mode" data-mode="title">Название</button><button class="mode" data-mode="artist">Автор</button><button class="mode" data-mode="write">Вписать ответ</button></div>
+</section>
+<section class="progressbar" aria-label="Прогресс теста">
+<div class="progress-meta"><span id="question-count">Картина 1 из 39</span><div class="stats"><span class="good"><span class="dot">●</span> <b id="right-count">0</b> верно</span><span class="bad"><span class="dot">●</span> ошибки: <b id="wrong-count">0</b></span></div></div>
+<div class="progress-track"><div id="progress"></div></div>
+</section>
+<section id="quiz" class="quiz">
+<div class="art-panel">
+<div class="art-inner" id="art-image-wrap"><img id="painting" alt="Картина для определения названия и автора"></div>
+<div id="rights-art" class="rights-art" hidden><p>Репродукция доступна в каталоге музея.</p><a href="https://www.tg-m.ru/catalog/picture/13601" target="_blank" rel="noopener noreferrer">Открыть в каталоге музея ↗</a><label for="local-painting">Или выбрать свою копию изображения:</label><input id="local-painting" type="file" accept="image/*"><small>Файл остаётся только в этом браузере и никуда не отправляется.</small></div>
+<button id="zoom" class="zoom" aria-label="Увеличить картину" title="Увеличить картину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/></svg></button>
+</div>
+<div class="question-panel">
+<div class="question-top"><p class="eyebrow" id="practice-label">ОБЫЧНЫЙ ТЕСТ</p><h2 id="question">Как называется картина и кто её автор?</h2></div>
+<div class="answers" id="answers"></div>
+<form id="written-form" class="written-form" hidden novalidate>
+  <details class="write-rules" open>
+    <summary>Правила ввода</summary>
+    <ul>
+      <li>Впиши название картины и фамилию автора без имени и инициалов.</li>
+      <li>Регистр, е/ё, пробелы, кавычки, дефисы и точки не важны. Известные варианты названий засчитываются.</li>
+      <li>Оба поля должны быть верны. Ошибки в написании слов не засчитываются.</li>
+    </ul>
+  </details>
+  <div class="write-field" id="title-field">
+    <label for="written-title">Название картины <span class="field-status" id="title-status" aria-live="polite"></span></label>
+    <input id="written-title" type="text" name="title" placeholder="Напиши название…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required enterkeyhint="next">
+  </div>
+  <div class="write-field" id="author-field">
+    <label for="written-author">Фамилия автора <span class="field-status" id="author-status" aria-live="polite"></span></label>
+    <input id="written-author" type="text" name="author" placeholder="Только фамилия…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required enterkeyhint="done">
+  </div>
+</form>
+<div class="feedback" aria-live="polite" id="feedback"></div>
+<button class="primary next" id="next" disabled>Следующая картина</button>
+</div>
+</section>
+<section id="summary" class="summary" hidden>
+<div class="summary-heading"><p class="eyebrow">РЕЗУЛЬТАТ</p><h2 id="result-title">Тест завершён</h2><p id="result-caption"></p></div>
+<div class="summary-score"><span id="percent"></span><span class="score-sub" id="score-sub"></span></div>
+<div class="summary-actions"><button class="primary" id="review">Повторить ошибки</button><button class="ghost" id="again">Пройти заново</button></div>
+<div class="mistakes" id="mistakes"></div>
+</section>
+<footer><span>Из твоего списка к проверочной</span><span class="keyboard" id="keyboard-tip">Клавиши 1–4 · Enter — дальше</span></footer>
+</main>
+<dialog id="image-dialog"><button class="close" id="close-zoom" aria-label="Закрыть">×</button><img id="large-image" alt="Увеличенная картина"></dialog>
+<script src="answer-check.js?v=3"></script>
+<script src="app.js?v=4"></script>
+</body></html>

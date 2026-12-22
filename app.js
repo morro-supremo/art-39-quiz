@@ -1,0 +1,212 @@
+'use strict';
+const data = [
+['Богатыри','В. М. Васнецов','history'],
+['Снегурочка','В. М. Васнецов','fantasy'],
+['Алёнушка','В. М. Васнецов','fantasy'],
+['Иван-царевич на Сером Волке','В. М. Васнецов','fantasy'],
+['Бурлаки на Волге','И. Е. Репин','people'],
+['Иван Грозный и сын его Иван','И. Е. Репин','history'],
+['Не ждали','И. Е. Репин','people'],
+['Тройка','В. Г. Перов','people'],
+['Охотники на привале','В. Г. Перов','people'],
+['Взятие снежного городка','В. И. Суриков','history'],
+['Утро стрелецкой казни','В. И. Суриков','history'],
+['Боярыня Морозова','В. И. Суриков','history'],
+['Рожь','И. И. Шишкин','landscape'],
+['Утро в сосновом лесу','И. И. Шишкин','landscape'],
+['Март','И. И. Левитан','landscape'],
+['Золотая осень','И. И. Левитан','landscape'],
+['Над вечным покоем','И. И. Левитан','landscape'],
+['Девятый вал','И. К. Айвазовский','landscape'],
+['Жнецы','А. Г. Венецианов','people'],
+['На пашне. Весна','А. Г. Венецианов','people'],
+['Апофеоз войны','В. В. Верещагин','history'],
+['Царевна-Лебедь','М. А. Врубель','fantasy'],
+['Шестикрылый Серафим','М. А. Врубель','fantasy'],
+['Демон сидящий','М. А. Врубель','fantasy'],
+['Пётр I допрашивает царевича Алексея Петровича в Петергофе','Н. Н. Ге','history'],
+['Явление Христа народу','А. А. Иванов','history'],
+['Георгий Победоносец','В. В. Кандинский','fantasy'],
+['Портрет А. С. Пушкина','О. А. Кипренский','portrait'],
+['Неизвестная','И. Н. Крамской','portrait'],
+['Христос в пустыне','И. Н. Крамской','portrait'],
+['Берёзовая роща','А. И. Куинджи','landscape'],
+['Ночь на Днепре','А. И. Куинджи','landscape'],
+['Купчиха за чаем','Б. М. Кустодиев','portrait'],
+['Купание красного коня','К. С. Петров-Водкин','fantasy'],
+['Грачи прилетели','А. К. Саврасов','landscape'],
+['Девочка с персиками','В. А. Серов','portrait'],
+['Похищение Европы','В. А. Серов','fantasy'],
+['Сватовство майора','П. А. Федотов','people'],
+['Над городом','М. З. Шагал','fantasy']
+].map(([title,artist,genre],i)=>({id:i+1,title,artist,genre,img:i===38?null:'art-'+String(i+1).padStart(2,'0')+'.jpg'}));
+const sources = {"3":"https://commons.wikimedia.org/wiki/File:Viktor_Vasnetsov_-_%D0%90%D0%BB%D0%B5%D0%BD%D1%83%D1%88%D0%BA%D0%B0_-_Google_Art_Project.jpg","4":"https://commons.wikimedia.org/wiki/File:Wiktor_Michajlowitsch_Wassnezow_004.jpg","5":"https://commons.wikimedia.org/wiki/File:Ilya_Repin_-_Barge_Haulers_on_the_Volga_-_Google_Art_Project.jpg","6":"https://commons.wikimedia.org/wiki/File:Iv%C3%A1n_el_Terrible_y_su_hijo,_por_Ili%C3%A1_Repin.jpg","7":"https://commons.wikimedia.org/wiki/File:Ilya_Repin_Unexpected_visitors.jpg","9":"https://commons.wikimedia.org/wiki/File:Wassili_Grigorjewitsch_Perow_-_Hunters_resting.jpg","10":"https://commons.wikimedia.org/wiki/File:SurikovSnowFortress.jpg","11":"https://commons.wikimedia.org/wiki/File:Surikov_streltsi.jpg","12":"https://commons.wikimedia.org/wiki/File:Surikov_Boyarynya_Morozova_gtg.jpg","13":"https://commons.wikimedia.org/wiki/File:Ivan_Shishkin_-_%D0%A0%D0%BE%D0%B6%D1%8C_-_Google_Art_Project.jpg","14":"https://commons.wikimedia.org/wiki/File:Shishkin,_Ivan_-_Morning_in_a_Pine_Forest.jpg","15":"https://commons.wikimedia.org/wiki/File:Mart_levitan.jpg","16":"https://commons.wikimedia.org/wiki/File:Levitan_Zolotaya_Osen.jpg","17":"https://commons.wikimedia.org/wiki/File:Levitan_nad_vech_pok28.jpg","20":"https://commons.wikimedia.org/wiki/File:Aleksey_Venetsianov_-_%D0%9D%D0%B0_%D0%BF%D0%B0%D1%88%D0%BD%D0%B5._%D0%92%D0%B5%D1%81%D0%BD%D0%B0_-_Google_Art_ProjectFXD.jpg","21":"https://commons.wikimedia.org/wiki/File:Apotheosis.jpg","24":"https://commons.wikimedia.org/wiki/File:Vrubel_Demon.jpg","25":"https://commons.wikimedia.org/wiki/File:Peter_the_Great_Interrogating_the_Tsarevich_Alexei_Petrovich.jpg","26":"https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B5%D0%B2%D0%B8%D1%87_%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2_-_%D0%AF%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A5%D1%80%D0%B8%D1%81%D1%82%D0%B0_%D0%BD%D0%B0%D1%80%D0%BE%D0%B4%D1%83_(%D0%AF%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9C%D0%B5%D1%81%D1%81%D0%B8%D0%B8)_-_Google_Art_Project.jpg","28":"https://commons.wikimedia.org/wiki/File:Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg","29":"https://commons.wikimedia.org/wiki/File:Kramskoy_Portrait_of_a_Woman.jpg","31":"https://commons.wikimedia.org/wiki/File:Archip_Iwanowitsch_Kuindshi_005.jpg","32":"https://commons.wikimedia.org/wiki/File:Kuindzhi_Moonlit_night_on_the_Dnieper_1880_grm_x2.jpg","33":"https://commons.wikimedia.org/wiki/File:Boris_Kustodiev_-_Merchant%27s_Wife_at_Tea_-_Google_Art_Project.jpg","34":"https://commons.wikimedia.org/wiki/File:Bathing_of_a_Red_Horse_(Petrov-Vodkin).jpg","36":"https://commons.wikimedia.org/wiki/File:Valentin_Serov_-_%D0%94%D0%B5%D0%B2%D0%BE%D1%87%D0%BA%D0%B0_%D1%81_%D0%BF%D0%B5%D1%80%D1%81%D0%B8%D0%BA%D0%B0%D0%BC%D0%B8._%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%92.%D0%A1.%D0%9C%D0%B0%D0%BC%D0%BE%D0%BD%D1%82%D0%BE%D0%B2%D0%BE%D0%B9_-_Google_Art_Project.jpg","37":"https://commons.wikimedia.org/wiki/File:Europe_serov.jpg","38":"https://commons.wikimedia.org/wiki/File:Pavel_Fedotov_-_%D0%A1%D0%B2%D0%B0%D1%82%D0%BE%D0%B2%D1%81%D1%82%D0%B2%D0%BE_%D0%BC%D0%B0%D0%B9%D0%BE%D1%80%D0%B0_-_Google_Art_Project.jpg","1":"https://commons.wikimedia.org/wiki/File:1898_Vasnetsov_Bogatyrs_anagoria.JPG","2":"https://commons.wikimedia.org/wiki/File:Vasnetsov_Snegurochka.jpg","8":"https://commons.wikimedia.org/wiki/File:%D0%A2%D1%80%D0%BE%D0%B9%D0%BA%D0%B0_-_%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D0%B9_%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87_%D0%9F%D0%B5%D1%80%D0%BE%D0%B2_(1866).jpg","18":"https://commons.wikimedia.org/wiki/File:Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg","19":"https://commons.wikimedia.org/wiki/File:Venetsianov_Reapers.jpg","22":"https://commons.wikimedia.org/wiki/File:Tsarevna-Lebed_by_Mikhail_Vrubel.jpg","23":"https://commons.wikimedia.org/wiki/File:Vrubel_Azrail.jpg","30":"https://commons.wikimedia.org/wiki/File:Kramskoi_Christ_dans_le_d%C3%A9sert.jpg","35":"https://commons.wikimedia.org/wiki/File:Aleksey_Savrasov_-_%D0%93%D1%80%D0%B0%D1%87%D0%B8_%D0%BF%D1%80%D0%B8%D0%BB%D0%B5%D1%82%D0%B5%D0%BB%D0%B8_-_Google_Art_Project.jpg","27":"https://my.tretyakov.ru/app/masterpiece/21701","39":"https://www.tg-m.ru/catalog/picture/13601"};
+const $ = id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=id=>data.find(x=>x.id===id);
+const key='art39-quiz-v1';
+const modes=['pair','title','artist','write'];
+function buildOptions(item,mode){
+ const others=shuffle(data.filter(x=>x.id!==item.id));
+ let chosen=[item], used=new Set([mode==='artist'?item.artist:item.title]);
+ function pick(list,limit){let n=0;for(const x of list){let k=mode==='artist'?x.artist:x.title;if(chosen.length>=4||n>=limit)break;if(!used.has(k)){used.add(k);chosen.push(x);n++}}}
+ if(mode!=='artist') pick(others.filter(x=>x.artist===item.artist),1);
+ pick(others.filter(x=>x.genre===item.genre),2);
+ pick(others,3);
+ return shuffle(chosen.map(x=>x.id));
+}
+function makeSession(mode='pair',ids=data.map(x=>x.id),review=false){
+ return {mode,ids:shuffle(ids),index:0,correct:0,wrong:[],selected:null,options:[],draft:{title:'',author:''},review,done:false};
+}
+let localPaintingUrl=null;
+let state;
+try{state=JSON.parse(localStorage.getItem(key))}catch{}
+if(!state||!modes.includes(state.mode)||!Array.isArray(state.ids)||!state.ids.length||state.ids.some(id=>!byId(id))||!Number.isInteger(state.index)||state.index<0||state.index>=state.ids.length){state=makeSession()}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function start(mode,ids,review){state=makeSession(mode,ids,review);render();window.scrollTo({top:0,behavior:'instant'})}
+function updateStats(){
+ const total=state.ids.length, answered=state.done?total:state.index+(state.selected!==null?1:0);
+ $('question-count').textContent=state.done?'Завершено: '+total+' из '+total:'Картина '+(state.index+1)+' из '+total;
+ $('right-count').textContent=state.correct;
+ $('wrong-count').textContent=state.wrong.length;
+ $('progress').style.width=(answered/total*100)+'%';
+ document.querySelectorAll('.mode').forEach(b=>{b.classList.toggle('active',b.dataset.mode===state.mode);b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode))});
+ $('keyboard-tip').textContent=state.mode==='write'?'Enter — проверить или перейти дальше':'Клавиши 1–4 · Enter — дальше';
+}
+const create=(tag,cls,value)=>{let el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el};
+function render(){
+ if(state.done){renderSummary();return}
+ $('summary').hidden=true;$('quiz').hidden=false;
+ const item=byId(state.ids[state.index]);
+ if(state.mode!=='write'&&(!state.options||state.options.length!==4))state.options=buildOptions(item,state.mode);
+ updateStats();
+ const url=item.id===39?localPaintingUrl:item.img;
+ $('rights-art').hidden=!!url;
+ $('art-image-wrap').hidden=!url;
+ $('zoom').hidden=!url;
+ if(url){$('painting').src=url;$('large-image').src=url}
+ else{$('painting').removeAttribute('src');$('large-image').removeAttribute('src')}
+ $('practice-label').textContent=state.review?'ПОВТОРЕНИЕ ОШИБОК':state.mode==='write'?'САМОСТОЯТЕЛЬНЫЙ ОТВЕТ':'ОБЫЧНЫЙ ТЕСТ';
+ $('answers').hidden=state.mode==='write';$('written-form').hidden=state.mode!=='write';
+ if(state.mode==='write'){renderWritten(item);save();return}
+ $('question').textContent=state.mode==='pair'?'Как называется картина и кто её автор?':state.mode==='title'?'Как называется эта картина?':'Кто написал эту картину?';
+ $('answers').replaceChildren();
+ const selected=state.selected;
+ state.options.forEach((id,index)=>{
+  const x=byId(id);const b=create('button','answer');b.type='button';
+  b.append(create('span','letter',String(index+1)));const content=create('span','option-content');
+  content.append(create('span','option-title',state.mode==='artist'?x.artist:x.title));
+  if(state.mode==='pair')content.append(create('span','option-author',x.artist));
+  b.append(content); const result=create('span','result-icon'); b.append(result);
+  if(selected!==null){b.disabled=true;if(id===item.id){b.classList.add('correct');result.textContent='✓'}else if(id===selected){b.classList.add('incorrect');result.textContent='×'}}
+  b.addEventListener('click',()=>choose(id));$('answers').append(b);
+ });
+ let f=$('feedback');f.replaceChildren();f.className='feedback';
+ if(selected!==null){const good=selected===item.id;f.classList.add(good?'correct-feedback':'wrong-feedback');f.append(create('strong','',good?'Верно! ':'Неверно. '),document.createTextNode(item.title+' — '+item.artist+'.'));const source=create('a','source-link',item.id===39?'Посмотреть репродукцию в каталоге музея':'Источник репродукции');source.href=sources[item.id];source.target='_blank';source.rel='noopener noreferrer';f.append(source)}
+ else {f.textContent='Выбери один вариант.'}
+ $('next').disabled=selected===null;
+ $('next').textContent=state.index===state.ids.length-1?'Посмотреть результат':'Следующая картина';
+ save();
+}
+function addSource(f,item){
+ const source=create('a','source-link',item.id===39?'Посмотреть репродукцию в каталоге музея':'Источник репродукции');
+ source.href=sources[item.id];source.target='_blank';source.rel='noopener noreferrer';f.append(source);
+}
+function writtenReady(){return ArtAnswers.clean($('written-title').value).length>0&&ArtAnswers.clean($('written-author').value).length>0}
+function setWrittenStatus(field,status,input,ok){
+ $(field).classList.toggle('field-correct',ok===true);
+ $(field).classList.toggle('field-wrong',ok===false);
+ $(status).textContent=ok===true?'✓ Верно':ok===false?'× Неверно':'';
+ $(input).setAttribute('aria-invalid',String(ok===false));
+}
+function renderWritten(item){
+ $('question').textContent='Вспомни название и фамилию художника';
+ const submitted=state.selected!==null;
+ const draft=submitted?state.selected:(state.draft??{title:'',author:''});
+ const title=$('written-title'),author=$('written-author');
+ title.value=draft.title??'';author.value=draft.author??'';
+ title.readOnly=submitted;author.readOnly=submitted;
+ setWrittenStatus('title-field','title-status','written-title',submitted?draft.titleOk:null);
+ setWrittenStatus('author-field','author-status','written-author',submitted?draft.authorOk:null);
+ const f=$('feedback');f.replaceChildren();f.className='feedback';
+ if(submitted){
+   f.classList.add(draft.correct?'correct-feedback':'wrong-feedback');
+   f.append(create('strong','',draft.correct?'Верно! ':draft.titleOk||draft.authorOk?'Частично верно. ':'Неверно. '),
+     document.createTextNode(item.title+' — '+ArtAnswers.surname(item)+'.'));
+   addSource(f,item);
+ }else f.textContent='Впиши оба ответа, затем нажми «Проверить».';
+ const b=$('next');
+ b.textContent=submitted?(state.index===state.ids.length-1?'Посмотреть результат':'Следующая картина'):'Проверить';
+ b.disabled=!submitted&&!writtenReady();
+}
+function saveDraft(){
+ if(state.mode!=='write'||state.selected!==null)return;
+ state.draft={title:$('written-title').value,author:$('written-author').value};
+ $('next').disabled=!writtenReady();
+ save();
+}
+function submitWritten(){
+ if(state.mode!=='write'||state.done||state.selected!==null)return;
+ if(!writtenReady()){
+  if(!ArtAnswers.clean($('written-title').value)) $('written-title').focus();
+  else $('written-author').focus();
+  return;
+ }
+ const item=byId(state.ids[state.index]);
+ state.selected=ArtAnswers.check(item,$('written-title').value,$('written-author').value);
+ if(state.selected.correct)state.correct++;else state.wrong.push(item.id);
+ render();
+ $('next').focus({preventScroll:true});
+}
+function choose(id){
+ if(state.mode==='write'||state.done||state.selected!==null||!state.options.includes(id))return;
+ state.selected=id;let actual=state.ids[state.index];if(id===actual)state.correct++;else state.wrong.push(actual);
+ render();
+}
+function next(){
+ if(state.done)return;
+ if(state.mode==='write'&&state.selected===null){submitWritten();return}
+ if(state.selected===null)return;
+ if(state.index===state.ids.length-1){state.done=true;render();return}
+ state.index++;state.selected=null;state.options=[];state.draft={title:'',author:''};render();
+ if(state.mode==='write'&&window.matchMedia('(max-width:620px)').matches)document.querySelector('.progressbar').scrollIntoView({block:'start',behavior:'instant'});
+}
+function renderSummary(){
+ $('quiz').hidden=true;$('summary').hidden=false;updateStats();
+ const percent=Math.round(state.correct/state.ids.length*100);
+ $('result-title').textContent=percent===100?'Все картины угаданы!':'Тест завершён';
+ $('result-caption').textContent=state.wrong.length?'Повтори только те картины, в которых ошибся.':'Ты ответил правильно на каждый вопрос.';
+ $('percent').textContent=percent+'%';$('score-sub').textContent=state.correct+' из '+state.ids.length+' верно';
+ $('review').hidden=state.wrong.length===0;
+ $('mistakes').replaceChildren();
+ if(state.wrong.length){$('mistakes').append(create('h3','','Картины для повторения'));for(const id of state.wrong){const x=byId(id),c=create('div','mistake-card'),img=create('img');const src=x.id===39?localPaintingUrl:x.img;if(src)img.src=src;else img.hidden=true;img.alt='';const t=create('div');t.append(create('b','',x.title),create('span','',x.artist));if(x.id===39&&!localPaintingUrl){const a=create('a','source-link','Репродукция в музее');a.href=sources[39];a.target='_blank';a.rel='noopener noreferrer';t.append(a)}c.append(img,t);$('mistakes').append(c)}}
+ save();
+}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode!==state.mode)start(b.dataset.mode)}));
+$('restart').addEventListener('click',()=>start(state.mode));
+$('again').addEventListener('click',()=>start(state.mode));
+$('review').addEventListener('click',()=>{if(state.wrong.length)start(state.mode,[...state.wrong],true)});
+$('next').addEventListener('click',next);
+$('zoom').addEventListener('click',()=>$('image-dialog').showModal());
+$('close-zoom').addEventListener('click',()=>$('image-dialog').close());
+$('image-dialog').addEventListener('click',e=>{if(e.target===$('image-dialog'))$('image-dialog').close()});
+$('written-title').addEventListener('input',saveDraft);
+$('written-author').addEventListener('input',saveDraft);
+$('written-form').addEventListener('submit',e=>{e.preventDefault();if(state.selected===null)submitWritten();else next()});
+$('local-painting').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file||!file.type.startsWith('image/'))return;
+ if(localPaintingUrl)URL.revokeObjectURL(localPaintingUrl);
+ localPaintingUrl=URL.createObjectURL(file);render();
+});
+document.addEventListener('keydown',e=>{
+ if($('image-dialog').open||state.done||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(state.mode==='write'){
+  if(e.key==='Enter'&&e.target===$('written-title')&&state.selected===null){e.preventDefault();$('written-author').focus();return}
+  if(e.key==='Enter'&&e.target===$('written-author')&&state.selected===null){e.preventDefault();submitWritten();return}
+  if(e.key==='Enter'&&state.selected!==null&&document.activeElement?.tagName!=='BUTTON'&&document.activeElement?.tagName!=='A'){e.preventDefault();next()}
+  return
+ }
+ if(['1','2','3','4'].includes(e.key)&&state.selected===null){e.preventDefault();choose(state.options[+e.key-1])}
+ if(e.key==='Enter'&&state.selected!==null&&document.activeElement?.tagName!=='BUTTON'&&document.activeElement?.tagName!=='A'){e.preventDefault();next()}
+});
+render();
