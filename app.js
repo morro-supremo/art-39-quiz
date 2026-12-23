@@ -44,7 +44,7 @@ const sources = {"3":"https://commons.wikimedia.org/wiki/File:Viktor_Vasnetsov_-
 const $ = id=>document.getElementById(id);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const byId=id=>data.find(x=>x.id===id);
-let meme=false,arch=false,data=paintings,key='art39-quiz-v1';
+let arch=false,data=paintings,key='art39-quiz-v1';
 photoCredits.forEach(([url],i)=>sources[101+i]=url);
 const isStyle=x=>x.genre==='style';
 const storage={read(k){try{return localStorage.getItem(k)}catch{return null}},write(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -65,7 +65,7 @@ function buildOptions(item,mode){
  const others=shuffle(data.filter(x=>x.id!==item.id&&(!arch||x.genre===item.genre||(mode==='artist'&&isStyle(item)&&x.artist==='XII век'))));
  let chosen=[item], used=new Set([mode==='artist'?item.artist:item.title]);
  function pick(list,limit){let n=0;for(const x of list){let k=mode==='artist'?x.artist:x.title;if(chosen.length>=4||n>=limit)break;if(!used.has(k)){used.add(k);chosen.push(x);n++}}}
- if(!arch&&!meme&&mode!=='artist') pick(others.filter(x=>x.artist===item.artist),1);
+ if(!arch&&mode!=='artist') pick(others.filter(x=>x.artist===item.artist),1);
  pick(others.filter(x=>x.genre===item.genre),2);
  pick(others,3);
  return shuffle(chosen.map(x=>x.id));
@@ -77,29 +77,27 @@ let localPaintingUrl=null;
 let state;
 function switchSection(section){
  arch=section==='architecture';
- meme=section==='memes';
- document.querySelector('.modes').hidden=meme;
- data=meme?memes:arch?Architecture.entries:paintings;key=meme?'gallery-meme-v1':arch?'architecture-quiz-v1':'art39-quiz-v1';
+ data=arch?Architecture.entries:paintings;key=arch?'architecture-quiz-v1':'art39-quiz-v1';
  storage.write('art-section',section);
  document.body.dataset.section=section;
  document.querySelectorAll('[data-section]:is(button)').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===section)));
  $('size').textContent=data.length;
  $('size').parentElement.setAttribute('aria-label','Арт '+data.length);
- document.title=meme?'АРТ / 15 — Угадай мем':arch?'АРТ / 21 — Архитектура':'АРТ / 39 — Угадай картину';
+ document.title=arch?'АРТ / 21 — Архитектура':'АРТ / 39 — Угадай картину';
  document.querySelector('button[data-mode=pair]').textContent=arch?'Название + дата':'Название + автор';
  document.querySelector('button[data-mode=artist]').textContent=arch?'Даты':'Автор';
  $('rules-art').hidden=arch;$('rules-arch').hidden=!arch;
  $('author-label').textContent=arch?'Год, период или век':'Фамилия автора';
  $('written-author').placeholder=arch?'Введи дату…':'Только фамилия…';
- $('painting').alt=meme?'Мем в стиле старинной картины':arch?'Фотография для определения архитектуры':'Картина для определения названия и автора';
- $('large-image').alt=meme?'Мем в стиле старинной картины':arch?'Увеличенная фотография':'Увеличенная картина';
- $('zoom').title=meme?'Увеличить мем':arch?'Увеличить фотографию':'Увеличить картину';
+ $('painting').alt=arch?'Фотография для определения архитектуры':'Картина для определения названия и автора';
+ $('large-image').alt=arch?'Увеличенная фотография':'Увеличенная картина';
+ $('zoom').title=arch?'Увеличить фотографию':'Увеличить картину';
  $('zoom').setAttribute('aria-label',$('zoom').title);
  $('art-image-wrap').setAttribute('aria-label',$('zoom').title);
- $('image-dialog').setAttribute('aria-label',meme?'Мем крупным планом':arch?'Фотография крупным планом':'Картина крупным планом');
+ $('image-dialog').setAttribute('aria-label',arch?'Фотография крупным планом':'Картина крупным планом');
  state=null;
  try{state=JSON.parse(localStorage.getItem(key))}catch{}
-if(!state||(meme&&state.mode!=='title')||!modes.includes(state.mode)||!Array.isArray(state.ids)||!state.ids.length||state.ids.some(id=>!byId(id))||!Number.isInteger(state.index)||state.index<0||state.index>=state.ids.length){state=makeSession(meme?'title':'pair')}
+if(!state||!modes.includes(state.mode)||!Array.isArray(state.ids)||!state.ids.length||state.ids.some(id=>!byId(id))||!Number.isInteger(state.index)||state.index<0||state.index>=state.ids.length){state=makeSession()}
 
  render();
 }
@@ -107,18 +105,13 @@ document.querySelectorAll('button[data-section]').forEach(b=>b.onclick=()=>{
  if(b.dataset.section===document.body.dataset.section)return;
  save();history.replaceState(null,'','#'+b.dataset.section);switchSection(b.dataset.section)
 });
-function requestedSection(){
- const sections=['art','architecture','memes'];
- const fromLink=location.hash.slice(1),last=storage.read('art-section');
- return sections.includes(fromLink)?fromLink:sections.includes(last)?last:'art';
-}
-window.addEventListener('hashchange',()=>switchSection(requestedSection()));
+window.addEventListener('hashchange',()=>switchSection(location.hash==='#architecture'?'architecture':'art'));
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function start(mode,ids,review){state=makeSession(mode,ids,review);render();window.scrollTo({top:0,behavior:'instant'})}
 function updateStats(){
  const total=state.ids.length, answered=state.done?total:state.index+(state.selected!==null?1:0);
  const num=n=>String(n).padStart(2,'0');
- $('question-count').replaceChildren(create('span','count-label',state.done?'Итог':meme?'Мем':arch?'Вопрос':'Картина'),create('b','',num(state.done?total:state.index+1)),create('span','fraction',' / '+num(total)));
+ $('question-count').replaceChildren(create('span','count-label',state.done?'Итог':arch?'Вопрос':'Картина'),create('b','',num(state.done?total:state.index+1)),create('span','fraction',' / '+num(total)));
  $('right-count').textContent=state.correct;
  $('wrong-count').textContent=state.wrong.length;
  $('progress').replaceChildren(...state.ids.map((id,i)=>create('i',i<answered?(state.wrong.includes(id)?'miss':'hit'):i===state.index?'now':'')));
@@ -138,7 +131,6 @@ function render(){
  const url=item.id===39?localPaintingUrl:item.img;
  $('rights-art').hidden=!!url;
  if(!url){
-  $('rights-art').querySelector('a').textContent='Открыть в каталоге музея ↗';
   $('rights-art').querySelector('p').textContent='Эта картина доступна в каталоге музея.';
   $('rights-art').querySelector('a').href=sources[39];
   $('rights-art').querySelectorAll('input,label,small').forEach(el=>el.hidden=false);
@@ -169,7 +161,6 @@ function render(){
  }
  $('title-label').textContent=arch?(isStyle(item)?'Направление':'Название объекта'):'Название картины';
  $('written-title').placeholder=arch&&isStyle(item)?'Введи направление…':'Напиши название…';
- if(meme)headings.title=['Угадай','мем'];
  const [verb,noun]=headings[state.mode];
  $('question').replaceChildren(verb+' ',create('em','',noun));
  $('answers').hidden=state.mode==='write';$('written-form').hidden=state.mode!=='write';
@@ -189,11 +180,10 @@ function render(){
  if(selected!==null){const good=selected===item.id;f.classList.add(good?'correct-feedback':'wrong-feedback');f.append(create('strong','',good?'Верно! ':'Неверно. '),document.createTextNode(item.title+' — '),create('span','credit',item.artist+'.'));addSource(f,item)}
  else {f.textContent=''}
  $('next').disabled=selected===null;
- $('next').textContent=state.index===state.ids.length-1?'Посмотреть результат':(meme?'Следующий мем':arch?'Дальше':'Следующая картина');
+ $('next').textContent=state.index===state.ids.length-1?'Посмотреть результат':(arch?'Дальше':'Следующая картина');
  save();
 }
 function addSource(f,item){
- if(meme){f.append(create('p','fact',item.note));return}
  if(arch){
   const [url,author,license,link]=photoCredits[item.id-101];
   f.append(create('p','fact',item.note));
@@ -230,7 +220,7 @@ function renderWritten(item){
    addSource(f,item);
  }else f.textContent='';
  const b=$('next');
- b.textContent=submitted?(state.index===state.ids.length-1?'Посмотреть результат':(meme?'Следующий мем':arch?'Дальше':'Следующая картина')):'Проверить';
+ b.textContent=submitted?(state.index===state.ids.length-1?'Посмотреть результат':(arch?'Дальше':'Следующая картина')):'Проверить';
  b.disabled=!submitted&&!writtenReady();
 }
 function saveDraft(){
@@ -275,7 +265,6 @@ function renderSummary(){
  $('quiz').hidden=true;$('summary').hidden=false;updateStats();
  const percent=Math.round(state.correct/state.ids.length*100);
  $('result-title').textContent=percent===100?'Все ответы верны!':'Тест завершён';
- if(meme)$('result-title').textContent=percent===100?'Мемы на отлично!':'Мемы закончились';
  $('result-caption').textContent=state.wrong.length?'Повтори вопросы, в которых ошибся.':'Ты ответил правильно на каждый вопрос.';
  $('percent').textContent=percent+'%';$('score-sub').textContent=state.correct+' из '+state.ids.length+' верно';
  $('review').hidden=state.wrong.length===0;
@@ -341,17 +330,10 @@ $('painting').addEventListener('error',()=>{
  $('gallery').classList.remove('loading');
  $('art-image-wrap').hidden=true;$('zoom').hidden=true;$('rights-art').hidden=false;
  const id=state.ids[state.index];
- if(meme){
-  $('rights-art').querySelector('p').textContent='Не удалось загрузить мем.';
-  const link=$('rights-art').querySelector('a');
-  link.href=byId(id).img;link.textContent='Открыть картинку ↗';
-  $('rights-art').querySelectorAll('input,label,small').forEach(el=>el.hidden=true);
-  return;
- }
  $('rights-art').querySelector('a').href=sources[id];
  $('rights-art').querySelector('p').textContent='Изображение не загрузилось.';
  $('rights-art').querySelector('a').textContent='Открыть источник ↗';
  $('rights-art').querySelectorAll('input,label,small').forEach(el=>el.hidden=id!==39);
  if(id===39)localPaintingUrl=null;
 });
-switchSection(requestedSection());
+switchSection(location.hash==='#architecture'?'architecture':location.hash==='#art'?'art':storage.read('art-section')==='architecture'?'architecture':'art');

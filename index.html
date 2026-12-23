@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f8f4">
 <title>АРТ / 39 — Угадай картину</title>
-<meta name="description" content="Тренажёр по живописи и архитектуре. 39 картин, 21 карточка по архитектуре и 15 мемов.">
+<meta name="description" content="Тренажёр по живописи и архитектуре. 39 картин и 21 карточка по архитектуре.">
 <script>try{if(localStorage.getItem('art-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('[name="theme-color"]').content='#0d0d0d'}}catch{}</script>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main class="shell">
@@ -16,7 +16,6 @@
 <nav class="subjects" aria-label="Раздел">
 <button type="button" data-section="art" aria-pressed="true">Живопись</button>
 <button type="button" data-section="architecture" aria-pressed="false">Архитектура</button>
-<button type="button" data-section="memes" aria-label="Угадай мем" aria-pressed="false"><span class="full-meme">Угадай мем</span><span class="short-meme">Мемы</span></button>
 </nav>
 <nav class="modes" aria-label="Режим теста">
 <button class="mode active" data-mode="pair">Название + автор</button>
@@ -84,6 +83,5 @@
 <dialog id="image-dialog" aria-label="Картина крупным планом"><button class="close" id="close-zoom" aria-label="Закрыть">×</button><img id="large-image" alt="Увеличенная картина"></dialog>
 <script src="answer-check.js?v=3"></script>
 <script src="architecture.js?v=6"></script>
-<script src="memes.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=7"></script>
 </body></html>
