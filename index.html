@@ -5,20 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f8f4">
 <title>АРТ / 39 — Угадай картину</title>
-<meta name="description" content="Тренажёр для запоминания названий и авторов 39 картин.">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="description" content="Тренажёр по живописи и архитектуре. 39 картин и 21 карточка по архитектуре.">
+<script>try{if(localStorage.getItem('art-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('[name="theme-color"]').content='#17181d'}}catch{}</script>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main class="shell">
 <header class="header">
-<h1 class="wordmark" aria-label="Арт 39"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span>АРТ<span class="slash">/</span>39</h1>
+<h1 class="wordmark" aria-label="Арт 39"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span>АРТ<span class="slash">/</span><span id="size">39</span></h1>
+<nav class="subjects" aria-label="Раздел">
+<button type="button" data-section="art" aria-pressed="true">Живопись</button>
+<button type="button" data-section="architecture" aria-pressed="false">Архитектура</button>
+</nav>
 <nav class="modes" aria-label="Режим теста">
 <button class="mode active" data-mode="pair">Название + автор</button>
 <button class="mode" data-mode="title">Название</button>
 <button class="mode" data-mode="artist">Автор</button>
 <button class="mode" data-mode="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>Вписать<span class="wide"> ответ</span></button>
 </nav>
-<button class="restart" id="restart" aria-label="Начать заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>Заново</button>
+<div class="tools">
+<button id="theme" type="button" aria-label="Включить тёмную тему">
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg>
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+</button>
+<button class="restart" id="restart" aria-label="Начать заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg><span>Заново</span></button></div>
 </header>
 <section class="progressbar" aria-label="Прогресс теста">
 <div id="question-count"></div><div id="progress" aria-hidden="true"></div>
@@ -38,18 +48,23 @@
 <form id="written-form" class="written-form" hidden novalidate>
   <details class="write-rules">
     <summary>Правила ввода</summary>
-    <ul>
+    <ul id="rules-art">
       <li>Впиши название картины и фамилию автора без имени и инициалов.</li>
       <li>Регистр, е/ё, пробелы, кавычки, дефисы и точки не важны. Известные варианты названий засчитываются.</li>
       <li>Оба поля должны быть верны. Проверяй написание слов. Например, «9-й вал» и «Девятый вал» подойдут одинаково.</li>
     </ul>
+    <ul id="rules-arch" hidden>
+      <li>Введи название здания, ансамбля или направления. Для Петропавловских соборов лучше указать город.</li>
+      <li>Во втором поле укажи год, диапазон или век, как в карточке. Подойдут «1532», «1475–1479», «XII век» или «12».</li>
+      <li>Прописные буквы, е/ё и вид тире на результат не влияют. Нужно верно заполнить оба поля.</li>
+    </ul>
   </details>
   <div class="write-field" id="title-field">
-    <label for="written-title">Название картины <span class="field-status" id="title-status" aria-live="polite"></span></label>
+    <label for="written-title"><span id="title-label">Название картины</span> <span class="field-status" id="title-status" aria-live="polite"></span></label>
     <input id="written-title" type="text" name="title" placeholder="Напиши название…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required enterkeyhint="next">
   </div>
   <div class="write-field" id="author-field">
-    <label for="written-author">Фамилия автора <span class="field-status" id="author-status" aria-live="polite"></span></label>
+    <label for="written-author"><span id="author-label">Фамилия автора</span> <span class="field-status" id="author-status" aria-live="polite"></span></label>
     <input id="written-author" type="text" name="author" placeholder="Только фамилия…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required enterkeyhint="done">
   </div>
 </form>
@@ -67,5 +82,6 @@
 </main>
 <dialog id="image-dialog" aria-label="Картина крупным планом"><button class="close" id="close-zoom" aria-label="Закрыть">×</button><img id="large-image" alt="Увеличенная картина"></dialog>
 <script src="answer-check.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="architecture.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>
