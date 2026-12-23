@@ -278,3 +278,28 @@ body:has(dialog[open]){overflow:hidden}
 [data-theme=dark] .symbol i:last-child{background:#ff8124}
 [data-theme=dark] .mode.active{color:#ffd05c}
 [data-theme=dark] .subjects button{font-weight:400}
+
+/* Architecture study modes */
+[data-section=architecture] .option-info{font-size:15px;line-height:1.32;color:var(--gray);letter-spacing:-.012em}
+[data-section=architecture] .answer:is(.correct,.incorrect) :is(.option-author,.option-info){color:inherit}
+[data-section=architecture] .option-content{gap:3px}
+[data-section=architecture] .author-note{font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);margin-top:5px}
+[data-section=architecture] .style-note{font-size:16px;font-weight:600;color:var(--ink)}
+[data-section=architecture] .written-form{gap:14px}
+[data-section=architecture] .write-field input{padding:12px 14px}
+body:is([data-mode=architect],[data-mode=style]) .option-title{font-size:20px;font-weight:700}
+[data-section=architecture] .eyebrow{line-height:1.4}
+@media(max-width:800px){
+ [data-section=architecture] .mode svg,[data-section=architecture] .mode .wide{display:none}
+ [data-section=architecture] .mode{font-size:clamp(12px,3.54vw,16px)}
+ [data-section=architecture] .written-form{gap:12px}
+ [data-section=architecture] .option-info{font-size:14px}
+ body:is([data-mode=architect],[data-mode=style]) .option-title{font-size:17px}
+ [data-section=architecture][data-mode=pair] .art-panel{height:clamp(220px,32svh,355px)}
+ [data-section=architecture][data-mode=write] .art-panel{height:clamp(205px,31svh,345px)}
+}
+@media(max-width:540px){
+ [data-section=architecture][data-mode=pair] .answer{padding-block:7px;gap:8px}
+ [data-section=architecture][data-mode=pair] .option-content{gap:2px;line-height:1.19}
+ [data-section=architecture][data-mode=pair] .art-panel{height:clamp(210px,30svh,310px)}
+}

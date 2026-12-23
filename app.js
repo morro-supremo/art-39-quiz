@@ -61,7 +61,17 @@ $('theme').onclick=()=>{
 };
 
 const modes=['pair','title','artist','write'];
+const extraModes=['architect','style'];
+const optionText=(x,mode)=>mode==='artist'||extraModes.includes(mode)?x[mode]:x.title;
 function buildOptions(item,mode){
+ if(extraModes.includes(mode)){
+  const pool=shuffle(data.filter(x=>x[mode]&&x[mode]!==item[mode]));
+  // Don't mix a broad period with a more specific form that also fits the same photo.
+  const allowed=pool.filter(x=>mode!=='style'||!([101,102,103,104,105,106].includes(item.id)&&
+   (x.id===101||(item.id===101&&[102,103,104,105,106].includes(x.id)))));
+  const values=new Map(allowed.map(x=>[x[mode],x.id]));
+  return shuffle([item.id,...Array.from(values.values()).slice(0,3)]);
+ }
  const others=shuffle(data.filter(x=>x.id!==item.id&&(!arch||x.genre===item.genre||(mode==='artist'&&isStyle(item)&&x.artist==='XII век'))));
  let chosen=[item], used=new Set([mode==='artist'?item.artist:item.title]);
  function pick(list,limit){let n=0;for(const x of list){let k=mode==='artist'?x.artist:x.title;if(chosen.length>=4||n>=limit)break;if(!used.has(k)){used.add(k);chosen.push(x);n++}}}
@@ -70,7 +80,7 @@ function buildOptions(item,mode){
  pick(others,3);
  return shuffle(chosen.map(x=>x.id));
 }
-function makeSession(mode='pair',ids=data.map(x=>x.id),review=false){
+function makeSession(mode='pair',ids=data.filter(x=>mode!=='architect'||x.architect).map(x=>x.id),review=false){
  return {mode,ids:shuffle(ids),index:0,correct:0,wrong:[],selected:null,options:[],draft:{title:'',author:''},review,done:false};
 }
 let localPaintingUrl=null;
@@ -84,8 +94,9 @@ function switchSection(section){
  $('size').textContent=data.length;
  $('size').parentElement.setAttribute('aria-label','Арт '+data.length);
  document.title=arch?'АРТ / 21 — Архитектура':'АРТ / 39 — Угадай картину';
- document.querySelector('button[data-mode=pair]').textContent=arch?'Название + дата':'Название + автор';
+ document.querySelector('button[data-mode=pair]').textContent=arch?'Всё':'Название + автор';
  document.querySelector('button[data-mode=artist]').textContent=arch?'Даты':'Автор';
+ for(const m of extraModes)document.querySelector('button[data-mode='+m+']').hidden=!arch;
  $('rules-art').hidden=arch;$('rules-arch').hidden=!arch;
  $('author-label').textContent=arch?'Год, период или век':'Фамилия автора';
  $('written-author').placeholder=arch?'Введи дату…':'Только фамилия…';
@@ -97,7 +108,7 @@ function switchSection(section){
  $('image-dialog').setAttribute('aria-label',arch?'Фотография крупным планом':'Картина крупным планом');
  state=null;
  try{state=JSON.parse(localStorage.getItem(key))}catch{}
-if(!state||!modes.includes(state.mode)||!Array.isArray(state.ids)||!state.ids.length||state.ids.some(id=>!byId(id))||!Number.isInteger(state.index)||state.index<0||state.index>=state.ids.length){state=makeSession()}
+if(!state||!(modes.includes(state.mode)||(arch&&extraModes.includes(state.mode)))||!Array.isArray(state.ids)||!state.ids.length||state.ids.some(id=>!byId(id))||!Number.isInteger(state.index)||state.index<0||state.index>=state.ids.length){state=makeSession()}
 
  render();
 }
@@ -150,9 +161,16 @@ function render(){
  const headings={pair:['Угадай','картину'],title:['Какое','название?'],artist:['Кто','автор?'],write:['Впиши','ответ']};
  if(arch){
   const topic=isStyle(item);
-  if(state.mode==='artist'){
+  headings.architect=['Кто','архитектор?'];
+  headings.style=['Какой','стиль?'];
+  if(['artist','architect','style'].includes(state.mode)){
    $('practice-label').hidden=false;
-   $('practice-label').textContent=(state.review?'Повторение · ':'')+({108:'Преображенская церковь в Кижах',117:'Первоначальная постройка',119:'Начало перестройки',121:'Год открытия'}[item.id]||item.title);
+   const example={101:'Софийский собор в Новгороде',107:'Малые Корелы',109:'Храм Покрова в Филях',120:'Дом культуры имени Русакова'};
+   const caption=state.mode==='artist'?({108:'Преображенская церковь в Кижах',117:'Первоначальная постройка',119:'Начало перестройки',121:'Год открытия'}[item.id]||item.title):
+    (example[item.id]||({105:state.mode==='style'?'Центральная церковь собора Василия Блаженного':'Собор Василия Блаженного',117:'Первый храм Христа Спасителя',119:'Ярославский вокзал · перестройка'}[item.id]||item.title));
+   $('practice-label').textContent=(state.review?'Повторение · ':'')+caption;
+   if(state.mode==='architect'&&item.id===106)headings.architect=['Чей проект','по версии учёных?'];
+   if(state.mode==='architect'&&[105,110,121].includes(item.id))headings.architect=['Кто из зодчих','участвовал?'];
   }
   headings.pair=topic?['Угадай','направление']:['Угадай','сооружение'];
   headings.title=topic?['Какой','стиль?']:['Какое','название?'];
@@ -170,8 +188,14 @@ function render(){
  state.options.forEach((id,index)=>{
   const x=byId(id);const b=create('button','answer');b.type='button';
   b.append(create('span','letter',String(index+1)));const content=create('span','option-content');
-  content.append(create('span','option-title',state.mode==='artist'?x.artist:x.title));
-  if(state.mode==='pair')content.append(create('span','option-author',x.artist));
+  content.append(create('span','option-title',optionText(x,state.mode)));
+  if(state.mode==='pair'){
+   if(!arch)content.append(create('span','option-author',x.artist));
+   else {
+    if(x.architect)content.append(create('span','option-author',x.architect));
+    content.append(create('span','option-info',archInfo(x)));
+   }
+  }
   b.append(content); const result=create('span','result-icon'); b.append(result);
   if(selected!==null){b.disabled=true;if(id===item.id){b.classList.add('correct');result.textContent='✓'}else if(id===selected){b.classList.add('incorrect');result.textContent='×'}}
   b.addEventListener('click',()=>choose(id));$('answers').append(b);
@@ -183,9 +207,13 @@ function render(){
  $('next').textContent=state.index===state.ids.length-1?'Посмотреть результат':(arch?'Дальше':'Следующая картина');
  save();
 }
+function archInfo(x){return (isStyle(x)?'':x.style+' · ')+x.artist}
 function addSource(f,item){
  if(arch){
   const [url,author,license,link]=photoCredits[item.id-101];
+  const who=item.architect||(!isStyle(item)?'Автор неизвестен':'');
+  if(who)f.append(create('div','author-note',who));
+  if(!isStyle(item))f.append(create('div','style-note',item.style));
   f.append(create('p','fact',item.note));
   const credit=create('div','attribution'),source=create('a','','Фото: '+author);
   source.href=url;source.target='_blank';source.rel='noopener noreferrer';
@@ -197,7 +225,10 @@ function addSource(f,item){
  const source=create('a','source-link',item.id===39?'Посмотреть репродукцию в каталоге музея':'Источник репродукции');
  source.href=sources[item.id];source.target='_blank';source.rel='noopener noreferrer';f.append(source);
 }
-function writtenReady(){return ArtAnswers.clean($('written-title').value).length>0&&ArtAnswers.clean($('written-author').value).length>0}
+const fields=['title','author','architect','style'];
+const activeFields=()=>fields.filter(k=>!$('written-'+k).disabled);
+const fieldFilled=k=>!!ArtAnswers.clean($('written-'+k).value)||(arch&&$('written-'+k).value.trim()==='?');
+const writtenReady=()=>activeFields().every(fieldFilled);
 function setWrittenStatus(field,status,input,ok){
  $(field).classList.toggle('field-correct',ok===true);
  $(field).classList.toggle('field-wrong',ok===false);
@@ -207,15 +238,22 @@ function setWrittenStatus(field,status,input,ok){
 function renderWritten(item){
  const submitted=state.selected!==null;
  const draft=submitted?state.selected:(state.draft??{title:'',author:''});
- const title=$('written-title'),author=$('written-author');
- title.value=draft.title??'';author.value=draft.author??'';
- title.readOnly=submitted;author.readOnly=submitted;
- setWrittenStatus('title-field','title-status','written-title',submitted?draft.titleOk:null);
- setWrittenStatus('author-field','author-status','written-author',submitted?draft.authorOk:null);
+ const enabled={title:true,author:true,architect:arch&&!!item.architect,style:arch&&!isStyle(item)};
+ $('architect-label').textContent=({105:'Один из зодчих',106:'Предполагаемый автор',110:'Один из зодчих',117:'Автор первого храма',119:'Автор перестройки',120:'Автор ДК Русакова',121:'Один из архитекторов'}[item.id]||'Архитектор');
+ $('style-label').textContent=item.id===105?'Стиль центральной церкви':'Стиль';
+ const visible=fields.filter(k=>enabled[k]);
+ for(const k of fields){
+  const input=$('written-'+k);
+  $(k+'-field').hidden=!enabled[k];input.disabled=!enabled[k];input.required=enabled[k];
+  input.setAttribute('enterkeyhint',visible.at(-1)===k?'done':'next');
+  input.value=enabled[k]?(draft[k]??''):'';
+  input.readOnly=submitted;
+  setWrittenStatus(k+'-field',k+'-status','written-'+k,submitted?draft[k+'Ok']:null);
+ }
  const f=$('feedback');f.replaceChildren();f.className='feedback';
  if(submitted){
    f.classList.add(draft.correct?'correct-feedback':'wrong-feedback');
-   f.append(create('strong','',draft.correct?'Верно! ':draft.titleOk||draft.authorOk?'Частично верно. ':'Неверно. '),
+   f.append(create('strong','',draft.correct?'Верно! ':visible.some(k=>draft[k+'Ok'])?'Частично верно. ':'Неверно. '),
      document.createTextNode(item.title+' — '),create('span','credit',(arch?item.artist:ArtAnswers.surname(item))+'.'));
    addSource(f,item);
  }else f.textContent='';
@@ -225,7 +263,7 @@ function renderWritten(item){
 }
 function saveDraft(){
  if(state.mode!=='write'||state.selected!==null)return;
- state.draft={title:$('written-title').value,author:$('written-author').value};
+ state.draft=Object.fromEntries(activeFields().map(k=>[k,$('written-'+k).value]));
  $('next').disabled=!writtenReady();
  save();
 }
@@ -238,12 +276,11 @@ function showResult(){
 function submitWritten(){
  if(state.mode!=='write'||state.done||state.selected!==null)return;
  if(!writtenReady()){
-  if(!ArtAnswers.clean($('written-title').value)) $('written-title').focus();
-  else $('written-author').focus();
+  $('written-'+activeFields().find(k=>!fieldFilled(k))).focus();
   return;
  }
  const item=byId(state.ids[state.index]);
- state.selected=(arch?Architecture:ArtAnswers).check(item,$('written-title').value,$('written-author').value);
+ state.selected=(arch?Architecture:ArtAnswers).check(item,...fields.map(k=>$('written-'+k).value));
  if(state.selected.correct)state.correct++;else state.wrong.push(item.id);
  showResult();
  $('next').focus({preventScroll:true});
@@ -269,12 +306,12 @@ function renderSummary(){
  $('percent').textContent=percent+'%';$('score-sub').textContent=state.correct+' из '+state.ids.length+' верно';
  $('review').hidden=state.wrong.length===0;
  $('mistakes').replaceChildren();
- if(state.wrong.length){$('mistakes').append(create('h3','','Для повторения'));for(const id of state.wrong){const x=byId(id),c=create('div','mistake-card'),img=create('img');const src=x.id===39?localPaintingUrl:x.img;if(src)img.src=src;else img.hidden=true;img.alt='';const t=create('div');t.append(create('b','',x.title),create('span','',x.artist));if(x.id===39&&!localPaintingUrl){const a=create('a','source-link','Репродукция в музее');a.href=sources[39];a.target='_blank';a.rel='noopener noreferrer';t.append(a)}c.append(img,t);$('mistakes').append(c)}}
+ if(state.wrong.length){$('mistakes').append(create('h3','','Для повторения'));for(const id of state.wrong){const x=byId(id),c=create('div','mistake-card'),img=create('img');const src=x.id===39?localPaintingUrl:x.img;if(src)img.src=src;else img.hidden=true;img.alt='';const t=create('div');t.append(create('b','',x.title),create('span','',arch?[x.architect,archInfo(x)].filter(Boolean).join(' · '):x.artist));if(x.id===39&&!localPaintingUrl){const a=create('a','source-link','Репродукция в музее');a.href=sources[39];a.target='_blank';a.rel='noopener noreferrer';t.append(a)}c.append(img,t);$('mistakes').append(c)}}
  save();
 }
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode!==state.mode)start(b.dataset.mode)}));
 $('restart').addEventListener('click',()=>{
- if(!state.done&&(state.index>0||state.selected!==null||state.draft?.title||state.draft?.author)&&!confirm('Начать заново? Текущий результат сбросится.'))return;
+ if(!state.done&&(state.index>0||state.selected!==null||Object.values(state.draft||{}).some(Boolean))&&!confirm('Начать заново? Текущий результат сбросится.'))return;
  start(state.mode)
 });
 $('again').addEventListener('click',()=>start(state.mode));
@@ -284,8 +321,7 @@ $('art-image-wrap').addEventListener('click',()=>$('image-dialog').showModal());
 $('zoom').addEventListener('click',()=>$('image-dialog').showModal());
 $('close-zoom').addEventListener('click',()=>$('image-dialog').close());
 $('image-dialog').addEventListener('click',e=>{if(e.target===$('image-dialog'))$('image-dialog').close()});
-$('written-title').addEventListener('input',saveDraft);
-$('written-author').addEventListener('input',saveDraft);
+for(const k of fields)$('written-'+k).addEventListener('input',saveDraft);
 $('written-form').addEventListener('submit',e=>{e.preventDefault();if(state.selected===null)submitWritten();else next()});
 $('local-painting').addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file||!file.type.startsWith('image/'))return;
@@ -295,8 +331,12 @@ $('local-painting').addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
  if(e.target.type==='file'||e.target.tagName==='SUMMARY'||$('image-dialog').open||state.done||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
  if(state.mode==='write'){
-  if(e.key==='Enter'&&e.target===$('written-title')&&state.selected===null){e.preventDefault();$('written-author').focus();return}
-  if(e.key==='Enter'&&e.target===$('written-author')&&state.selected===null){e.preventDefault();submitWritten();return}
+  if(e.key==='Enter'&&e.target.matches('#written-form input')&&state.selected===null){
+   e.preventDefault();
+   const list=activeFields(),following=list[list.indexOf(e.target.name)+1];
+   if(following)$('written-'+following).focus();else submitWritten();
+   return
+  }
   if(e.key==='Enter'&&state.selected!==null&&document.activeElement?.tagName!=='BUTTON'&&document.activeElement?.tagName!=='A'){e.preventDefault();next()}
   return
  }

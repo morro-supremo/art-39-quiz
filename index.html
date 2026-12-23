@@ -7,7 +7,7 @@
 <title>АРТ / 39 — Угадай картину</title>
 <meta name="description" content="Тренажёр по живописи и архитектуре. 39 картин и 21 карточка по архитектуре.">
 <script>try{if(localStorage.getItem('art-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('[name="theme-color"]').content='#0d0d0d'}}catch{}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <main class="shell">
@@ -21,6 +21,8 @@
 <button class="mode active" data-mode="pair">Название + автор</button>
 <button class="mode" data-mode="title">Название</button>
 <button class="mode" data-mode="artist">Автор</button>
+<button class="mode" data-mode="architect" hidden>Автор</button>
+<button class="mode" data-mode="style" hidden>Стиль</button>
 <button class="mode" data-mode="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>Вписать<span class="wide"> ответ</span></button>
 </nav>
 <div class="tools">
@@ -56,7 +58,9 @@
     <ul id="rules-arch" hidden>
       <li>Введи название здания, ансамбля или направления. Для Петропавловских соборов лучше указать город.</li>
       <li>Во втором поле укажи год, диапазон или век, как в карточке. Подойдут «1532», «1475–1479», «XII век» или «12».</li>
-      <li>Прописные буквы, е/ё и вид тире на результат не влияют. Нужно верно заполнить оба поля.</li>
+      <li>В поле «Архитектор» достаточно одной фамилии без инициалов. Если зодчих несколько, подойдёт любой из указанных в разборе. Если автор неизвестен, поля не будет.</li>
+      <li>Стиль пиши как на карточке. Подойдут и «купольный», и «купольный стиль». У барокко уточни разновидность. Если вопрос уже про направление, второй раз его писать не нужно.</li>
+      <li>Регистр, е/ё и вид тире не важны. Заполни все видимые поля. Для пропуска отдельного поля поставь знак вопроса — он засчитается как ошибка.</li>
     </ul>
   </details>
   <div class="write-field" id="title-field">
@@ -66,6 +70,14 @@
   <div class="write-field" id="author-field">
     <label for="written-author"><span id="author-label">Фамилия автора</span> <span class="field-status" id="author-status" aria-live="polite"></span></label>
     <input id="written-author" type="text" name="author" placeholder="Только фамилия…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required enterkeyhint="done">
+  </div>
+  <div class="write-field" id="architect-field" hidden>
+    <label for="written-architect"><span id="architect-label">Архитектор</span> <span class="field-status" id="architect-status" aria-live="polite"></span></label>
+    <input id="written-architect" type="text" name="architect" placeholder="Фамилия без инициалов…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" disabled>
+  </div>
+  <div class="write-field" id="style-field" hidden>
+    <label for="written-style"><span id="style-label">Стиль</span> <span class="field-status" id="style-status" aria-live="polite"></span></label>
+    <input id="written-style" type="text" name="style" placeholder="Введи стиль…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" disabled>
   </div>
 </form>
 <div class="feedback" aria-live="polite" id="feedback"></div>
@@ -82,6 +94,6 @@
 </main>
 <dialog id="image-dialog" aria-label="Картина крупным планом"><button class="close" id="close-zoom" aria-label="Закрыть">×</button><img id="large-image" alt="Увеличенная картина"></dialog>
 <script src="answer-check.js?v=3"></script>
-<script src="architecture.js?v=6"></script>
-<script src="app.js?v=7"></script>
+<script src="architecture.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body></html>
