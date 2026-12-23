@@ -50,7 +50,7 @@ const isStyle=x=>x.genre==='style';
 const storage={read(k){try{return localStorage.getItem(k)}catch{return null}},write(k,v){try{localStorage.setItem(k,v)}catch{}}};
 function setTheme(dark){
  document.documentElement.dataset.theme=dark?'dark':'light';
- document.querySelector('[name="theme-color"]').content=dark?'#17181d':'#f9f8f4';
+ document.querySelector('[name="theme-color"]').content=dark?'#0d0d0d':'#f9f8f4';
  const label=dark?'Включить светлую тему':'Включить тёмную тему';
  $('theme').setAttribute('aria-label',label);$('theme').title=label;
 }
